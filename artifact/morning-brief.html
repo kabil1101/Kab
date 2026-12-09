@@ -1,0 +1,353 @@
+<title>Morning Brief</title>
+<meta name="claude:search" content="A reader for a daily market brief that shows the latest morning edition from the inbox and when it arrived. A timetable chart plots each morning's arrival time against its 09:25 due time over six weeks, late arrivals marked in orange. Below it the brief itself, with earlier editions to open. Also: delivery monitor, punctuality board, newsletter reader.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work
+   IDEA a punctuality board for one daily service: when it was due, when it actually came
+   PICTURE a six-week timetable, time of day running down, the 09:25 due line across the top, one mark per morning where it landed
+   COLOUR aluminium ground, black ink, orange pointer for late; night #141517
+   TYPE Geist 500 display + Geist text
+   LAYOUT laptop: status and four figures, timetable full width, then the brief beside the list of editions; phone: same order, stacked */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f5f5f6,#1b1c20);--ink:light-dark(#111214,#ecedef);--muted:light-dark(#585c63,#9da1a9);--rule:light-dark(#c8cacf,#2d2f35);--grid:light-dark(#d6d8dc,#24262b);--late:light-dark(#b23500,#ff7d45);--mark:light-dark(#ff4f00,#ff6a24);--grace:light-dark(#d9f0dd,#17301d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0 0 10px}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:600;margin:0}
+.status{font-size:clamp(18px,2.1vw,24px);line-height:1.3;font-weight:500;margin:0;max-width:52ch}
+.status.late,.status.missing{color:var(--late)}
+.status .sub{display:block;color:var(--muted);font-size:15px;font-weight:400;margin-top:6px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:22px}
+.fig4{background:var(--panel);padding:14px 16px}
+.fig4 b{display:block;font-size:clamp(20px,2.4vw,28px);line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig4 b.late{color:var(--late)}
+.fig4 span{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.chead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;margin-bottom:12px}
+.key{display:flex;gap:16px;color:var(--muted);font-size:13px}
+.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.key .k1{background:var(--ink)}.key .k2{background:var(--mark)}
+.fig{position:relative;min-height:340px;height:clamp(300px,40vw,420px);background:var(--panel);border:1px solid var(--rule)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Geist,system-ui,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+svg .duel{fill:var(--ink);font-weight:600}
+svg .ann{fill:var(--late);font-weight:600}
+.grid{stroke:var(--grid)}.grid.mid{stroke:var(--rule);stroke-dasharray:4 4}
+.due{stroke:var(--ink);stroke-width:1.5}
+.grace{fill:var(--grace)}
+.trace{fill:none;stroke:var(--rule);stroke-width:1.5}
+.ok{fill:var(--ink)}.late{fill:var(--mark)}
+.gap{stroke:var(--muted);stroke-width:1.5}
+.wait{fill:none;stroke:var(--mark);stroke-width:2;stroke-dasharray:3 3}
+.lead{stroke:var(--late);stroke-width:1}
+.note{color:var(--muted);font-size:13px;margin:10px 0 0}
+.read{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(20px,3vw,40px);align-items:start}
+article{background:var(--panel);border:1px solid var(--rule);padding:clamp(18px,2.6vw,32px)}
+.rhead{border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:8px}
+.rhead p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.rhead a{color:inherit}
+.body{max-width:72ch;overflow-wrap:anywhere}
+.body h4{font-size:15px;font-weight:600;margin:22px 0 6px;padding-top:12px;border-top:1px solid var(--grid)}
+.body ul{margin:0;padding-left:18px}.body li{margin:3px 0}
+.body p{margin:8px 0}.body .tier{color:var(--muted);font-size:14px;margin-top:24px}
+.body blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--mark);background:light-dark(#fff3ec,#2a1a12);font-size:15px}
+.body .sub{color:var(--muted);font-size:13px}
+.body a{color:var(--muted)}
+.body hr{border:0;border-top:1px solid var(--rule);margin:18px 0}
+aside h2{font-size:17px;margin-bottom:8px}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.list button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:10px 6px;border-bottom:1px solid var(--rule);cursor:pointer;font-size:14px}
+.list button:hover,.list button:focus-visible{background:var(--panel)}
+.list button[aria-current=true]{background:var(--panel);box-shadow:inset 3px 0 0 var(--ink)}
+.list .d{font-weight:500}.list .t{font-variant-numeric:tabular-nums;white-space:nowrap}
+.list .s{grid-column:1/-1;color:var(--muted);font-size:13px}.list .s.late{color:var(--late)}
+.msg{background:var(--panel);border:1px solid var(--rule);padding:14px 16px;margin-top:16px;font-size:15px}
+.msg button,.act{font:inherit;font-size:14px;margin-top:10px;padding:9px 14px;min-height:40px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.empty{color:var(--muted)}
+@media(max-width:860px){.read{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.key{display:none}}
+@media(prefers-reduced-motion:no-preference){.mk{transition:r .2s}}
+</style>
+
+<header class="band"><div class="wrap">
+  <h1>Morning Brief</h1>
+  <p id="status" class="status">Reading your briefs from Gmail…</p>
+  <div id="msg"></div>
+  <div class="figs" id="figs">
+    <div class="fig4"><b>—</b><span>On time, last 30 mornings</span></div>
+    <div class="fig4"><b>—</b><span>Typical arrival, last 7</span></div>
+    <div class="fig4"><b>—</b><span>Last on-time morning</span></div>
+    <div class="fig4"><b>—</b><span>Afternoon edition</span></div>
+  </div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="chead"><h2 id="finding">When each morning brief arrived</h2>
+    <div class="key"><span><i class="k1"></i>on time</span><span><i class="k2"></i>late or built in the night</span></div></div>
+  <div class="fig" id="fig"><svg aria-label="Arrival time of each morning brief over six weeks"></svg></div>
+  <p class="note">Lisbon time, running down. The green band is the 30 minutes after 09:25 that the brief itself counts as on time. "Late" is the brief's own BRIEF LATE note, as printed in the email. A morning edition that landed more than an hour before 09:25 was built in the night by the fallback schedule: the email says nothing about that, so this page marks it from the arrival time.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap read">
+  <article id="reader"><div class="rhead"><h2 id="rtitle">The latest brief</h2><p id="rmeta"></p></div><div class="body" id="rbody"><p class="empty">It appears here once Gmail answers.</p></div></article>
+  <aside><h2>Earlier mornings</h2><ul class="list" id="list"></ul></aside>
+</div></section>
+
+<script>
+{
+const TZ = 'Europe/Lisbon', DUE = 9 * 60 + 25, GRACE = 30, DAYS = 45;
+const SLICES = ['newer_than:15d', 'older_than:15d newer_than:30d', 'older_than:30d newer_than:45d']
+  .map(t => ({ query: 'subject:"Market Brief" ' + t, pageSize: 50, view: 'THREAD_VIEW_MINIMAL' }));
+const WEEKDAY = /\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/;
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const lis = d => { const p = {}; for (const x of fmt.formatToParts(d)) p[x.type] = x.value; return { ymd: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute }; };
+const dayNum = ymd => { const [y, m, d] = ymd.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+const ymdOf = n => new Date(n * 864e5).toISOString().slice(0, 10);
+const hh = m => { const x = ((m % 1440) + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
+const dur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') + 'm' : '');
+const day = (ymd, long) => { const d = new Date(dayNum(ymd) * 864e5); return d.toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: long ? 'long' : 'short', day: 'numeric', month: long ? 'long' : 'short' }); };
+const delayMin = s => { let m = /(\d+)h(\d{2})m/.exec(s); if (m) return +m[1] * 60 + +m[2]; m = /(\d+)h/.exec(s); if (m) return +m[1] * 60; m = /(\d+)\s*min/.exec(s); return m ? +m[1] : 0; };
+const tag = b => b.late ? esc(b.late) + ' late' : b.early ? b.early + ' early, built in the night' : 'on time';
+
+function classify(msg) {
+  const subj = String(msg.subject || ''), snip = String(msg.snippet || '');
+  if (!subj.startsWith('Market Brief - ') || !/^(MARKET BRIEF|PM DELTA)/.test(snip)) return null;
+  const at = new Date(msg.date);
+  if (isNaN(at)) return null;
+  const a = lis(at), w = WEEKDAY.exec(snip), mo = w ? MONTHS.indexOf(w[3]) + 1 : 0;
+  const own = mo ? `${w[4]}-${String(mo).padStart(2, '0')}-${w[2].padStart(2, '0')}` : a.ymd;
+  const lt = /BRIEF LATE[^,]*,\s*(.+?) past the (\d{2}:\d{2}) target/.exec(snip);
+  const url = String(msg.viewUrl || '');
+  const pmEd = subj.startsWith('Market Brief - PM'), arr = (dayNum(a.ymd) - dayNum(own)) * 1440 + a.min;
+  // The brief only flags LATE. A morning edition built more than an hour before
+  // its slot is the fallback schedule firing in the night, and the email says
+  // nothing about it - so the page judges that one from the arrival time alone.
+  const early = !pmEd && !lt && arr < DUE - 60 ? dur(DUE - arr) : '';
+  return { id: String(msg.threadId || msg.id), pm: pmEd, own, at, arr, early,
+    late: lt ? lt[1] : '', lateMin: lt ? delayMin(lt[1]) : 0, off: !!(lt || early), url: url.startsWith('https://') ? url : '' };
+}
+
+let mcp = null, perms = null, selected = null, failed = null;
+const slices = SLICES.map(() => null), bodies = new Map();
+
+function briefs() {
+  const seen = new Map();
+  for (const p of slices) for (const t of (p && p.threads) || []) for (const m of t.messages || []) {
+    const b = classify(m);
+    if (b && !seen.has(b.id)) seen.set(b.id, b);
+  }
+  const am = new Map(), pm = [];
+  for (const b of seen.values()) {
+    if (b.pm) { pm.push(b); continue; }
+    const k = am.get(b.own);
+    if (!k || b.at < k.at) am.set(b.own, b);
+  }
+  return { am: [...am.values()].sort((x, y) => y.own.localeCompare(x.own)), pm: pm.sort((x, y) => y.at - x.at) };
+}
+
+function render() {
+  const { am, pm } = briefs(), now = lis(new Date()), today = now.ymd;
+  const tb = am.find(b => b.own === today);
+  const st = $('status');
+  if (tb) {
+    st.className = 'status' + (tb.off ? ' late' : '');
+    st.innerHTML = tb.late ? `Today's brief arrived at ${hh(tb.arr)}, ${esc(tb.late)} late.`
+      : tb.early ? `Today's brief arrived at ${hh(tb.arr)}, ${tb.early} before its slot: built in the night by the fallback schedule.`
+      : `Today's brief arrived at ${hh(tb.arr)}, on time.`;
+  } else if (now.min <= DUE + GRACE) {
+    st.className = 'status';
+    st.textContent = "Today's brief is due at 09:25 Lisbon.";
+  } else {
+    st.className = 'status missing';
+    st.innerHTML = `Today's brief has not arrived. It was due at 09:25 Lisbon, ${dur(now.min - DUE)} ago.`;
+  }
+  const back = n => am.filter(b => dayNum(today) - dayNum(b.own) < n);
+  const m30 = back(30), m7 = back(7).map(b => b.arr).sort((a, b) => a - b);
+  const lastOk = am.find(b => !b.off), lp = pm[0];
+  const med = m7.length ? m7[Math.floor(m7.length / 2)] : null;
+  const f = $('figs').children;
+  f[0].firstChild.textContent = m30.length ? `${m30.filter(b => !b.off).length} of ${m30.length}` : '—';
+  f[0].firstChild.className = m30.length && m30.some(b => b.off) ? 'late' : '';
+  f[1].firstChild.textContent = med == null ? '—' : hh(med) + (med >= 1440 ? ' +1d' : '');
+  f[1].firstChild.className = med != null && (med > DUE + GRACE || med < DUE - 60) ? 'late' : '';
+  f[2].firstChild.textContent = lastOk ? day(lastOk.own) : (am.length ? 'none in 45 days' : '—');
+  f[3].firstChild.textContent = lp ? hh(lp.arr) + (lp.late ? ' · ' + lp.late + ' late' : ' · on time') : '—';
+  f[3].firstChild.className = lp && lp.late ? 'late' : '';
+  let streak = 0, since = null;
+  for (let n = dayNum(today); n > dayNum(today) - DAYS; n--) {
+    const b = am.find(x => x.own === ymdOf(n));
+    if (!b && ymdOf(n) === today && now.min <= DUE + GRACE) continue;
+    if (b && !b.off) break;
+    streak++; since = ymdOf(n);
+  }
+  const ok = m30.filter(b => !b.off).length;
+  $('finding').textContent = streak >= 3 ? `Not on time a single morning since ${day(since, true)}`
+    : m30.length ? `On time ${ok} of the last ${m30.length} mornings` : 'When each morning brief arrived';
+  draw.data = { am, today, now, since: streak >= 3 ? since : null };
+  draw();
+  list(am);
+  if (!selected || !am.some(b => b.id === selected)) selected = am[0] ? am[0].id : null;
+  if (selected) open(am.find(b => b.id === selected));
+}
+
+const fig = $('fig'), svg = fig.querySelector('svg');
+function draw() {
+  const d = draw.data, W = fig.clientWidth, H = fig.clientHeight;
+  if (!d || !W || !H) return;
+  const L = W < 520 ? 44 : 56, R = W < 520 ? 10 : 18, T = 12, B = 28, Y0 = 360, Y1 = 1800;
+  const t0 = dayNum(d.today) - (DAYS - 1), cw = (W - L - R) / DAYS, x = i => L + (i + .5) * cw;
+  const y = m => T + (Math.min(Math.max(m, Y0), Y1) - Y0) * (H - T - B) / (Y1 - Y0);
+  const r = Math.max(2.5, Math.min(5, cw * .34)), by = new Map(d.am.map(b => [b.own, b]));
+  let g = `<rect x="${L}" y="${y(DUE)}" width="${W - L - R}" height="${y(DUE + GRACE) - y(DUE)}" class="grace"/>`;
+  for (let m = Y0, k = 0; m <= Y1; m += 180, k++) {
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(m)}" y2="${y(m)}" class="grid${m === 1440 ? ' mid' : ''}"/>`;
+    if (H >= 300 || k % 2 === 0) g += `<text x="${L - 8}" y="${y(m) + 4}" text-anchor="end">${m === 1440 ? 'midnight' : hh(m)}</text>`;
+  }
+  g += `<line x1="${L}" x2="${W - R}" y1="${y(DUE)}" y2="${y(DUE)}" class="due"/><text x="${L + 6}" y="${y(DUE) - 6}" class="duel">due 09:25</text>`;
+  let path = '', marks = '', prev = false, step = W < 520 ? 14 : 7;
+  for (let i = 0; i < DAYS; i++) {
+    const ymd = ymdOf(t0 + i), b = by.get(ymd), cx = x(i);
+    if ((DAYS - 1 - i) % step === 0) g += `<text x="${cx}" y="${H - 9}" text-anchor="middle">${esc(day(ymd).replace(/^\w+,?\s/, ''))}</text>`;
+    if (b) {
+      path += (prev ? 'L' : 'M') + cx.toFixed(1) + ',' + y(b.arr).toFixed(1);
+      marks += `<circle class="mk ${b.off ? 'late' : 'ok'}" cx="${cx}" cy="${y(b.arr)}" r="${r}"><title>${esc(day(ymd))}: arrived ${hh(b.arr)}${b.arr >= 1440 ? ' next day' : ''}, ${tag(b)}</title></circle>`;
+      prev = true;
+    } else {
+      prev = false;
+      if (ymd === d.today) marks += `<circle class="wait" cx="${cx}" cy="${y(Math.max(d.now.min, DUE))}" r="${r + 2}"><title>Today: not arrived yet</title></circle>`;
+      else marks += `<line class="gap" x1="${cx}" x2="${cx}" y1="${H - B - 8}" y2="${H - B}"><title>${esc(day(ymd))}: no morning brief found</title></line>`;
+    }
+  }
+  g += `<path class="trace" d="${path}"/>` + marks;
+  if (d.since && W >= 520) {
+    const i = dayNum(d.since) - t0, b = by.get(d.since);
+    if (i >= 0 && b) {
+      const tx = Math.min(W - R, Math.max(x(i) + 40, L + 160)), ty = y(13 * 60);
+      g += `<line class="lead" x1="${x(i)}" y1="${y(b.arr) - r - 2}" x2="${x(i)}" y2="${ty + 6}"/><line class="lead" x1="${x(i)}" y1="${ty + 6}" x2="${tx - 4}" y2="${ty + 6}"/>`;
+      g += `<text class="ann" x="${tx}" y="${ty + 10}">off schedule every morning from here</text>`;
+    }
+  }
+  svg.innerHTML = g;
+}
+const ro = new ResizeObserver(draw);
+ro.observe(fig);
+
+function list(am) {
+  $('list').innerHTML = am.slice(0, 21).map(b => `<li><button type="button" data-id="${esc(b.id)}" aria-current="${b.id === selected}">
+    <span class="d">${esc(day(b.own))}</span><span class="t">${hh(b.arr)}${b.arr >= 1440 ? ' +1d' : ''}</span>
+    <span class="s${b.off ? ' late' : ''}">${tag(b)}</span></button></li>`).join('')
+    || '<li class="empty" style="padding:10px 6px">No morning briefs found in the last 45 days.</li>';
+}
+$('list').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-id]');
+  if (!btn) return;
+  selected = btn.dataset.id;
+  for (const x of $('list').querySelectorAll('button')) x.setAttribute('aria-current', String(x === btn));
+  open(briefs().am.find(b => b.id === selected));
+});
+
+function inline(s) {
+  return s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:]|$)/g, '$1<em>$2</em>')
+    .replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https:\/\/(www\.)?/, '').slice(0, 52)}</a>`);
+}
+function md(text) {
+  const out = []; let ul = null, bq = null, first = true;
+  const close = () => { if (ul) out.push('<ul>' + ul.join('') + '</ul>'); if (bq) out.push('<blockquote>' + bq.join('<br>') + '</blockquote>'); ul = bq = null; };
+  for (const raw of String(text || '').replace(/\r/g, '').split('\n')) {
+    const line = raw.replace(/\s+$/, ''), t = esc(line.trim());
+    if (!t) { close(); continue; }
+    if (/^\s{2,}\S/.test(raw) && ul) { ul[ul.length - 1] = ul[ul.length - 1].replace(/<\/li>$/, `<br><span class="sub">${inline(t)}</span></li>`); continue; }
+    if (line.startsWith('# ')) { close(); if (!first) out.push(`<h4>${inline(esc(line.slice(2)))}</h4>`); first = false; continue; }
+    first = false;
+    if (line.startsWith('## ')) { close(); out.push(`<h4>${inline(esc(line.slice(3)))}</h4>`); continue; }
+    if (line.startsWith('> ')) { if (ul) close(); (bq = bq || []).push(inline(esc(line.slice(2)))); continue; }
+    if (line.startsWith('- ')) { if (bq) close(); (ul = ul || []).push(`<li>${inline(esc(line.slice(2)))}</li>`); continue; }
+    if (line === '---') { close(); out.push('<hr>'); continue; }
+    close();
+    out.push(/^\*Tier \d/.test(line) ? `<p class="tier">${inline(t)}</p>` : `<p>${inline(t)}</p>`);
+  }
+  close();
+  return out.join('');
+}
+
+async function open(b) {
+  if (!b) return;
+  $('rtitle').textContent = 'The brief for ' + day(b.own, true);
+  $('rmeta').innerHTML = `Arrived ${hh(b.arr)} Lisbon${b.arr >= 1440 ? ' the next day' : ''} · ${b.off ? '<span style="color:var(--late)">' + tag(b) + '</span>' : 'on time'}`
+    + (b.url ? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">Open in Gmail</a>` : '');
+  if (bodies.has(b.id)) { $('rbody').innerHTML = md(bodies.get(b.id)); return; }
+  $('rbody').innerHTML = '<p class="empty">Opening the brief…</p>';
+  try {
+    const r = await mcp.callTool('Gmail', 'get_thread', { threadId: b.id, messageFormat: 'PLAIN_TEXT' }, { cache: { staleTime: 864e5, gcTime: 864e5 } });
+    const m = ((r.payload && r.payload.messages) || [])[0];
+    bodies.set(b.id, String((m && m.plaintextBody) || ''));
+    if (selected === b.id) $('rbody').innerHTML = md(bodies.get(b.id)) || '<p class="empty">This email has no text part.</p>';
+  } catch (e) {
+    if (selected === b.id) $('rbody').innerHTML = `<p class="empty">${esc(why(e)[0])}</p>`;
+  }
+}
+
+function why(e) {
+  const c = e && e.code;
+  if (c === 'server_not_connected' || c === 'selection_required' || c === 'server_not_found') return ['Gmail is not connected for this view. Add it in claude.ai Settings, Connectors.', ''];
+  if (c === 'needs_reauth') return ['Gmail needs reconnecting in claude.ai Settings, Connectors.', ''];
+  if (c === 'not_in_manifest') return ['Gmail access is switched off for this page.', 'manage'];
+  if (c === 'approval_required' || c === 'consent_required') return ['This page needs your approval to read the brief emails.', 'allow'];
+  if (c === 'blocked_by_policy') return ['Gmail search is not available to pages on this account.', ''];
+  if (c === 'held_export') return [e.message || 'Connectors cannot run on this page in this view.', ''];
+  if (c === 'not_granted' || c === 'capability_disabled' || c === 'capability_removed') return ['Open this page in claude.ai to read your briefs from Gmail.', ''];
+  if (c === 'server_unavailable' || c === 'upstream_error' || c === 'rate_limited') return ['Gmail did not answer just now.', 'retry'];
+  return [`Gmail returned an error (${c || 'unknown'}).`, 'retry'];
+}
+function fail(e) {
+  const [text, act] = why(e), have = slices.some(Boolean);
+  failed = act;
+  $('msg').innerHTML = `<div class="msg">${esc(have ? text + ' Showing what loaded earlier.' : text)}${act === 'allow' ? '<br><button type="button" data-act="allow">Allow Gmail</button>' : act === 'manage' ? '<br><button type="button" data-act="manage">Open permissions</button>' : act === 'retry' ? '<br><button type="button" data-act="retry">Try again</button>' : ''}</div>`;
+  if (!have) { $('status').className = 'status'; $('status').textContent = 'Your briefs could not be read.'; }
+}
+$('msg').addEventListener('click', async e => {
+  const a = e.target.closest('button[data-act]');
+  if (!a) return;
+  a.disabled = true;
+  if (a.dataset.act === 'manage') { try { await perms.manage(); } catch { a.textContent = "Use this page's Permissions menu"; return; } }
+  $('msg').innerHTML = '';
+  load();
+});
+
+const watches = [];
+function watch(i) {
+  watches[i] = mcp.watchTool('Gmail', 'search_threads', SLICES[i], ev => {
+    if (ev.type === 'data') { slices[i] = ev.result.payload || {}; if (!failed) $('msg').innerHTML = ''; render(); return; }
+    const c = ev.error && ev.error.code;
+    if (['needs_reauth', 'server_not_connected', 'blocked_by_policy', 'approval_required', 'not_in_manifest'].includes(c)) { slices[i] = null; render(); }
+    fail(ev.error);
+  }, { cache: { staleTime: 6e4, gcTime: 9e5 }, refetchInterval: 15 * 6e4 });
+}
+async function load() {
+  failed = null;
+  try {
+    const r = await mcp.callTool('Gmail', 'search_threads', SLICES[0], { cache: { staleTime: 6e4, gcTime: 9e5 } });
+    slices[0] = r.payload || {};
+    render();
+    for (const u of watches.splice(0)) if (u) u();
+    SLICES.forEach((_, i) => watch(i));
+  } catch (e) { fail(e); }
+}
+
+(async () => {
+  const C = window.claude;
+  if (!C || !C.use) { $('status').textContent = 'Open this page in claude.ai to read your briefs from Gmail.'; return; }
+  try { perms = await C.use('permissions'); } catch {}
+  try { mcp = await C.use('mcp'); } catch {}
+  if (!mcp) { $('status').textContent = 'Open this page in claude.ai to read your briefs from Gmail.'; return; }
+  load();
+})();
+}
+</script>
