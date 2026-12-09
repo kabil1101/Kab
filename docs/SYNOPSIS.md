@@ -1,8 +1,8 @@
 # THE DAILY MARKET BRIEF — SYNOPSIS
 
 *A narrative account of how this was built, what it does, what it refuses to
-do, and everything that went wrong on the way. Covers 21 August – 20 September
-2026, twenty-nine working sessions.*
+do, and everything that went wrong on the way. Covers 21 August – 9 December
+2026, thirty-one working sessions.*
 
 *For the operating document — decisions, open questions, the source register —
 see [`PROJECT_STATE.md`](../PROJECT_STATE.md). This is the story; that is the
@@ -46,9 +46,16 @@ material change since 09:20"*, which is a real answer. **At weekends it runs
 crypto only** (D25): when every cross-asset quote is stale and timestamped, the
 dead section is dropped and funding plus liquidations take the slot.
 
+**And there is a page.** The **Morning Brief** page on claude.ai reads the
+brief emails straight from the inbox each time it is opened: today's status —
+arrived, due, or *not arrived* — a six-week timetable of when each morning
+edition actually landed against 09:25, and the brief itself, rendered from the
+email's own text so it can never disagree with it. It stores nothing and runs
+on no schedule, which is the point (§7).
+
 The subject line carries the date, BTC, the next USD event, and a policy
 countdown when one is within a week — so the inbox list alone says whether the
-mail is worth opening.
+mail is worth opening. **What it never says is that the brief itself is late** — and that turned out to cost a month (§7).
 
 ---
 
@@ -511,16 +518,17 @@ were reasoned the same way as the two retracted verdicts, and are now marked
 
 | | |
 |---|---|
-| Delivery | ✅ **SOLVED, both editions.** Morning dispatched from Google carrying `TRIGGER_VERSION: 8`; PM fired at **12:00:09Z — 13:00 Lisbon to the second** |
-| Fallback | ✅ **Proven in anger.** On 19 Sep the PM timer never fired and the cron fallback caught it at 16:26, with a banner naming the path and the cause |
+| Delivery | 🔴 **Not on time since 8 November.** The trigger token expired on 7 November as dated; 0 of 30 morning briefs on time since, median 8h47m late, one day missed. Solved again the day the token is renewed (was: ✅ SOLVED, both editions, to 7 November) |
+| Fallback | 🟡 **A backstop, not a substitute.** It caught 30 of 31 mornings — but most of a working day late, and on 1 December not at all |
 | Schedule | Seven days a week, two editions |
 | Cost | Zero |
-| Sources | 21, fetched **lazily** — the PM edition takes about nine and never touches FRED |
-| Code | ~5,280 lines across fetchers, renderer, orchestration, state, cycles, self-checks |
-| Tests | 2,633 lines, **643 checks**, offline, 0.2s, gating every send |
-| Commits | 127 |
+| Sources | 22, fetched **lazily** — the PM edition takes about nine and never touches FRED |
+| Code | ~5,650 lines across fetchers, renderer, orchestration, state, cycles, self-checks |
+| Tests | 2,765 lines, **682 checks**, offline, 0.2s, gating every send |
+| Commits | 290, most of them the brief committing its own state |
+| Page | **Morning Brief** — `claude.ai/artifact/9YeontZPxiKkTAHn8Wq4Aj`, reads the inbox |
 
-**Nothing needs Kabil to keep either edition running.**
+**One thing needs Kabil, and it has for a month: the trigger token.**
 
 ---
 
@@ -573,20 +581,52 @@ byte-identical, and §3.39 records the reversal rather than deleting it.
 
 ---
 
-### Open, and none of it urgent
+### November: the dated risk came true
 
-1. **What he checks every morning that the brief still does not carry.** Asked
+The handoff named one date that could not be engineered around: **7 November,
+when the GitHub trigger token expires.** On that morning the brief's own
+subject line read *"TODAY GitHub trigger token expires…"*. It went out at 09:26
+and the afternoon edition at 13:00, on time. **Neither edition has been on
+time since.**
+
+From 8 November every brief has come from the GitHub fallback schedule. Thirty
+morning briefs, **none on time**, a median of 8h47m late — typically around
+six in the evening. On 1 December the schedule did not run at all, and the
+next morning's brief said so: *"DELIVERY GAP — 1 brief never sent."*
+
+**Every alarm worked.** The countdown, the BRIEF LATE banner on every brief
+naming the token and the document that explains it, the delivery-gap note.
+**None of it was seen.** Every morning brief from 6 November to 8 December is
+still unread in Gmail — thirty-two of thirty-two. The subject line was designed
+so the inbox list alone says whether a brief is worth opening, and it never
+says *late*. The one warning that mattered was inside the part nobody opened.
+
+> A correct alarm in a channel nobody opens is not an alarm.
+
+The page exists partly because of this: it puts the arrival time where it is
+seen without opening anything. **The fix itself is five minutes and only Kabil
+can do it** — a new token, pasted into the Apps Script.
+
+### Open
+
+1. **Renew the trigger token** (`docs/trigger-setup.md`), then put its new
+   expiry in `data/watchlist.txt`. Everything else on this list is optional;
+   this is not.
+2. **Put the health warning in the subject line**, so the part that is read
+   says the brief is late. Recommended, not built.
+3. **What he checks every morning that the brief still does not carry.** Asked
    in the planning chat, still unanswered. **This is where the remaining value
    is** — the easy additions are exhausted, and the news attempt is what
    happens when that question gets answered by inference instead.
-2. **The curated half of the radar** is still empty of everything he has not
+4. **The curated half of the radar** is still empty of everything he has not
    named. Owed since the beginning.
-3. **The shadow log** (D20) needs about two weeks of real PM editions before
+5. **The shadow log** (D20) needs about two weeks of real PM editions before
    v1's fixed thresholds can be replaced with range-scaled ones. It has one
    honest row; three test rows were removed on 20 Sep for measuring the wrong
    interval.
-4. **The OKX contract multiplier** is unprobed, so liquidations print counts
+6. **The OKX contract multiplier** is unprobed, so liquidations print counts
    and side skew and no dollar figure.
 
-**7 November** remains dated: the trigger token expires, and the brief counts
-down to its own maintenance in `data/watchlist.txt`.
+**The next token expiry** must go into `data/watchlist.txt` the day it is
+renewed — and the countdown should not disappear the day after it passes, as
+the last one did, on the morning the failure began.

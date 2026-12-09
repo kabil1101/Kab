@@ -1,6 +1,6 @@
 # HANDOFF — DAILY MARKET BRIEF
 
-*Written 2026-09-20 for the next chat. Read this first, then
+*Written 2026-09-20, brought current 2026-12-09, for the next chat. Read this first, then
 [`PROJECT_STATE.md`](../PROJECT_STATE.md) in full — it is long by design and
 §3 (findings), §4 (decisions), §5 (open questions) and §12 (the source
 register) are the parts that stop you repeating work.*
@@ -8,6 +8,19 @@ register) are the parts that stop you repeating work.*
 ---
 
 ## 0 · Read this before you touch anything
+
+> 🔴 **As of 2026-12-09 the brief has not been on time since 7 November.** The
+> GitHub trigger token expired that day, as dated. Every brief since has come
+> from the GitHub fallback schedule — **0 of 30 morning briefs on time, median
+> 8h47m late, 1 December never sent** (PROJECT_STATE §3.41). Nothing in the
+> code is broken. **Only Kabil can fix it**: a new token, pasted into the Apps
+> Script, per `docs/trigger-setup.md`. Until he does, check whether he has
+> before anything else — the first `workflow_dispatch` run in the Actions list
+> is the proof.
+>
+> Every alarm fired and none was seen: every morning brief since 6 November is
+> unread, and the subject line never says *late*. **Do not assume a warning
+> inside the email reaches him.**
 
 **Kabil is not a coder.** He is a crypto trader. He reads the brief, not the
 repository. Explain in plain words; never hand him a diff and call it an
@@ -67,6 +80,18 @@ two weeks a year, in both DST mismatch windows.
 
 ---
 
+## 1b · The page
+
+**Morning Brief** — `https://claude.ai/artifact/9YeontZPxiKkTAHn8Wq4Aj`, source
+`artifact/morning-brief.html`. It reads the brief emails from Gmail each time
+it is opened (`mcp` capability: `search_threads`, `get_thread`) and shows
+today's status, a 45-day arrival timetable and the brief itself, rendered from
+the email's own text. **No routine, no stored data, nothing to keep running**
+(D27). To change it, edit the source and publish that same path; from another
+chat, pass the URL as `url`.
+
+---
+
 ## 2 · The file map
 
 | File | What it is |
@@ -79,10 +104,11 @@ two weeks a year, in both DST mismatch windows.
 | `scripts/cycles.py` | expiries, holidays, rolls — derived, never fetched |
 | `scripts/watchlist.py` | the hand-curated radar parser |
 | `scripts/probe.py` | rewritten each round; touches nothing the brief uses |
+| `artifact/morning-brief.html` | the Morning Brief page's source |
 | `data/watchlist.txt` | 7 fields: `date \| tag \| event \| url \| verified \| class \| lead` |
 | `state/latest.json` | the day-over-day baseline **and** `am.at` |
 | `state/shadow.jsonl` | D20 — what the PM body *would* have printed |
-| `tests/test_brief.py` | 643 checks, offline, 0.2s |
+| `tests/test_brief.py` | 682 checks, offline, 0.2s |
 
 ---
 
@@ -147,17 +173,24 @@ same hole as open question 1 below.
 
 | # | Item | Why it matters |
 |---|---|---|
-| **1** | **What does Kabil check every morning that the brief still does not carry?** Asked in the planning chat, never answered | **This is where the remaining value is.** The easy additions are exhausted, and §3.39 is what happens when this gets answered by inference instead. **Ask him. Do not infer.** |
+| **0** | 🔴 **Renew the trigger token — Kabil only** | Nothing else on this list matters while the brief arrives at 18:00. Afterwards: run `testNow()`, see a `workflow_dispatch` run appear, and put the new expiry date in `data/watchlist.txt` |
+| **0b** | **Put the health warning in the subject line** | The subject is designed to be read without opening the email, and it never says late. 32 unread briefs are the evidence (§3.41). Touches the delivery path: test it, dispatch it, read the output |
+| **1** | **What does Kabil check every morning that the brief still does not carry?** Asked in the planning chat; one answer so far (the US release dates, built as Addendum 2) | **This is where the remaining value is.** §3.39 is what happens when this gets answered by inference instead. **Ask him. Do not infer.** |
 | 2 | The curated half of the radar is empty of everything he has not named | Owed since day one. Only he knows the events he trades around |
 | 3 | The shadow log needs ~2 weeks of real PM editions | Until then v1's fixed thresholds cannot be replaced with range-scaled ones. It has **one** honest row |
 | 4 | OKX contract multiplier unprobed | So liquidations print counts and side skew, and **no dollar figure**. `sz` is in contracts; `sz × bkPx` overstates ETH tenfold |
 | 5 | State Dept feeds (20 real URLs known), White House feed needs §3.6's two-tier word list | Both documented, neither wired |
 | 6 | ZeroHedge signal-to-noise | §3.30 — Kabil's call, not a technical one |
+| 7 | `health.py` is silent on a morning brief built in the night | 2 Dec went out at 07:06 with no lateness note. The page marks it; the email does not |
+| 8 | An expired `admin` date vanishes from AHEAD the day after it passes | The token countdown disappeared on 8 Nov — the morning the failure began |
+| 9 | No Apps Script failure email ever arrived | The trigger throws on a refused dispatch so Google emails the owner. Nothing in 40 days. The Executions page will say why |
 
-**Dated and unavoidable: 7 November — the GitHub trigger token expires.** When
-it dies the whole chain goes silent: dispatch fails, no brief at 09:20, the
-cron fallback picks it up hours later, and the brief still *arrives*. `health.py`
-is what catches that. The brief counts down to it in `data/watchlist.txt`.
+**What 7 November actually did** (was: "dated and unavoidable"): the token
+expired, dispatch failed, and the fallback has delivered every brief since —
+not "hours later" as this document predicted, but **most of a working day**
+later, and on 1 December not at all. `health.py` caught it on every brief, as
+designed. It made no difference, because the warning was inside the email.
+**The next expiry date goes into the watchlist the day the token is renewed.**
 
 ---
 
@@ -184,7 +217,7 @@ Kabil the one question in open item 1. §3.39 cost a day to that trap.
 
 ## 7 · Before you finish any session
 
-1. Run the suite — `python tests/test_brief.py`. 643 checks, offline, ~0.2s.
+1. Run the suite — `python tests/test_brief.py`. 682 checks, offline, ~0.2s.
 2. **Dispatch a run and read the output.** `skip_email: true`. The suite will
    not catch what you broke.
 3. Update `PROJECT_STATE.md`: the finding in §3, the register in §12.2, the
@@ -202,10 +235,11 @@ Kabil the one question in open item 1. §3.39 cost a day to that trap.
 | Check | Where | What good looks like |
 |---|---|---|
 | Google is on v8 | any run's env block | `TRIGGER_VERSION: 8` |
-| The morning fired on time | run event + time | `workflow_dispatch` near 08:2x UTC, no `BRIEF LATE` banner |
+| The morning fired on time | run event + time | `workflow_dispatch` near 08:2x UTC (09:2x in winter), no `BRIEF LATE` banner. 🔴 **Not since 7 Nov** |
 | The PM fired on time | run event + time | `workflow_dispatch` at 12:00Z (13:00 Lisbon), no banner |
 | It actually sent | the log | `Sent to ***` then a state commit |
 | The PM left the baseline alone | the log | `PM marker written; the daily baseline is untouched.` |
+| **What Kabil actually received, and when** | **the Morning Brief page** | the arrival time of every morning edition, from the inbox itself |
 
 **A `state file unreadable (JSONDecodeError)` warning on every run is the test
 suite's own corrupt-file test proving honest degradation. It is not a

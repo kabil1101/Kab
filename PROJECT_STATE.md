@@ -6,9 +6,9 @@
 | **Owner** | Kabil Dahmen |
 | **Repo** | `kabil1101/Kab` · branch `claude/daily-market-brief-kvfi35` (default) |
 | **Session 1** | 2026-08-21 |
-| **Status** | 🟢 Content complete · 🟢 Trigger v7 live · 🟢 **DELIVERY SOLVED — 5 of 5, gate 0 CLEARED** · 🟢 **§3.26 CLOSED — the brief now names its own lateness, proven live** · 🟢 **§3.25 CLOSED — the outside task is deleted** · 🟢 **§3.24 FIXED — the range now flags itself when a decision has overtaken it** · 🟢 **three tiers live: CLOCKS, TODAY, CYCLE** · 🟢 **LIQUIDATIONS ARE FREE — OKX answers keyless with sizes and sides (§12.12)** · 🟢 **PM edition and state bundle live (Commit 4)** · 🟢 **Commit 5 — PM timers installed (3 confirmed)** · 🟡 **v8 banner clears on a dispatch carrying v8; the INSTALLED copy is unproven until Google dispatches** · 🟠 **seven bugs found by running it, all fixed (§3.33–§3.38)** · 🟢 **COMMIT 5 CLOSED — v8 proven from Google's own dispatch, PM landed 13:00 on the dot** · 🟢 **weekend PM edition is crypto only (D25)** · ❌ **news expansion built and REVERTED — cadence was the wrong metric (§3.39)** · 🟢 **Addition D Phase 1 LIVE — the four US release dates in AHEAD, three states (§3.40, D26)** · 📋 **build order in §13** |
-| **Last updated** | 2026-10-07 |
-| **Revision** | 32 (was: 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6) |
+| **Status** | 🔴 **TRIGGER TOKEN EXPIRED 2026-11-07 — 0 of 30 morning briefs on time since; median 8h47m late, 1 day missed. Only Kabil can renew it (§3.41)** · 🟢 **Morning Brief page live — reads the inbox (§3.42)** · 🟢 Content complete · 🟢 Trigger v7 live · 🔴 ~~DELIVERY SOLVED — 5 of 5, gate 0 CLEARED~~ (was true until 2026-11-07; see §3.41) · 🟢 **§3.26 CLOSED — the brief now names its own lateness, proven live** · 🟢 **§3.25 CLOSED — the outside task is deleted** · 🟢 **§3.24 FIXED — the range now flags itself when a decision has overtaken it** · 🟢 **three tiers live: CLOCKS, TODAY, CYCLE** · 🟢 **LIQUIDATIONS ARE FREE — OKX answers keyless with sizes and sides (§12.12)** · 🟢 **PM edition and state bundle live (Commit 4)** · 🟢 **Commit 5 — PM timers installed (3 confirmed)** · 🟡 **v8 banner clears on a dispatch carrying v8; the INSTALLED copy is unproven until Google dispatches** · 🟠 **seven bugs found by running it, all fixed (§3.33–§3.38)** · 🟢 **COMMIT 5 CLOSED — v8 proven from Google's own dispatch, PM landed 13:00 on the dot** · 🟢 **weekend PM edition is crypto only (D25)** · ❌ **news expansion built and REVERTED — cadence was the wrong metric (§3.39)** · 🟢 **Addition D Phase 1 LIVE — the four US release dates in AHEAD, three states (§3.40, D26)** · 📋 **build order in §13** |
+| **Last updated** | 2026-12-09 |
+| **Revision** | 33 (was: 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6) |
 
 > ⚠ **MANDATORY.** Never overwrite a value in this file. The old one stays visible
 > as `was:`. Every edit gets a §11 change-log entry with a type and an evidence
@@ -156,7 +156,7 @@ GitHub to run it.
 | GitHub side | run #44, `2026-09-08T12:27:42Z`, `workflow_dispatch`, success |
 | Latency, Google click → run complete | **~15 seconds** (vs. a 4.5h median for the schedule) |
 | Daily trigger | one time-based trigger, `sendBrief`, day timer 9–10am, project timezone Europe/Lisbon |
-| Token | fine-grained, `Actions: write` + `Metadata: read`, repo `kabil1101/Kab` only, expires **2026-11-07** |
+| Token | fine-grained, `Actions: write` + `Metadata: read`, repo `kabil1101/Kab` only, expires **2026-11-07** — 🔴 **EXPIRED.** Last on-time dispatch `2026-11-07T13:00:10Z` (run #398). Every run since is `schedule` (§3.41) |
 
 ✅ CONFIRMED end to end. Every link in the chain — Google's timer, the token,
 the dispatch endpoint, the workflow, the email — has now run in production.
@@ -554,6 +554,77 @@ permission is silently dropped**, producing a token that reads fine and cannot
 dispatch. *Evidence: four failed attempts 2026-09-07→08; the second trap was
 caught only because the token was tested with a real dispatch call before the
 Google setup began.* **Test a credential before building on it.**
+
+**§3.41 — The token expired on the day the brief counted down to, every
+alarm fired, and none reached the person they were for.** Measured
+2026-12-09 from the Actions run list, the state commits and the inbox.
+
+| | |
+|---|---|
+| Last on-time morning brief | **Sat 7 Nov, 09:26** — its subject line read *"TODAY GitHub trigger token expires…"* |
+| Last on-time dispatch | `2026-11-07T13:00:10Z`, the PM edition, run #398 |
+| First fallback brief | **Sun 8 Nov, 16:08** — 6h42m late |
+| Morning briefs 8 Nov → 8 Dec | **30 sent, 1 missing** (Tue 1 Dec) |
+| On time | **0** |
+| Late, by the brief's own note | 29 — median **8h47m**, range 2h26m – 13h41m |
+| Built in the night | 1 — Wed 2 Dec at 07:06, 2h19m *before* its slot |
+| Typical arrival | about **18:00 Lisbon** |
+
+**What worked — all of it.** The watchlist put the expiry in the subject line
+on the morning itself. `health.py`'s BRIEF LATE banner fired on every brief
+since, in the right words: *"the on-time trigger did not deliver. Check the
+dispatch token (docs/trigger-setup.md)."* The delivery-gap detector named
+1 December on 2 December. Every detector built after the September gaps did
+exactly what it was built for.
+
+**What did not.** Every morning brief from 6 November to 8 December is still
+marked **unread** in Gmail — **32 of 32**. The subject line is designed to be
+read *without* opening the email (§7), and it never says late, so in the inbox
+list a 13-hour-late brief looks the same as an on-time one. The warning lived
+inside emails that were not opened. The second channel — Apps Script throws on
+a refused dispatch precisely so that Google emails the owner — left nothing in
+this inbox in 40 days, for a reason not yet known.
+
+**And the reminder vanished on the day it was needed.** The watchlist entry
+counted down to 7 November and was dropped on the 8th, because past dates are
+dropped. The countdown ended the morning the failure began.
+
+**The fallback is a backstop, not a substitute — and it has got worse.** The
+GitHub schedule's median delay was 4.5h in August; it is now ~8h47m, and twice
+it slipped a whole day: 1 December's slots never ran that day, and 2 December's
+brief was 1 December's slot landing at 07:06 the next morning.
+
+> **This is a notification-channel problem, not a detection problem.** A
+> correct alarm in a channel nobody opens is not an alarm.
+
+**Fix:** Kabil only — a new fine-grained token, pasted into the Apps Script,
+then `testNow()`, then the new expiry in `data/watchlist.txt`. **Recommended
+and not built:** carry the health warning in the subject line, so the one
+part of the email that is read says it.
+
+**§3.42 — The Morning Brief page reads the inbox, not the pipeline.** Built
+2026-12-09 at Kabil's request for *"an artifact that updates every day after
+the morning brief has been sent to my email."*
+
+`https://claude.ai/artifact/9YeontZPxiKkTAHn8Wq4Aj` · source
+`artifact/morning-brief.html`
+
+It shows today's status (arrived, due, or **not arrived**), four figures, a
+45-day timetable of when each morning edition actually landed against 09:25,
+and the brief itself with earlier mornings to open.
+
+| Choice | Instead of | Why |
+|---|---|---|
+| **Reads Gmail at view time** (`mcp`: `search_threads`, `get_thread`) | a daily routine writing to a database | A routine is a second pipeline that can stop in silence — which is how the token just ended. The page cannot go stale: it reads what is there when it is opened |
+| **Renders the email's own plain-text part** | the "Data" artifact type, re-expressing the brief as charts | The plain-text part *is* `render.py`'s markdown. One renderer, two surfaces, nothing to drift |
+| **The inbox as ground truth** | the run log or the repo | §3.16 — the only evidence a brief exists is the brief |
+| **"Late" from the brief's own note** | the page's own lateness sum | One judgment, the one in the email. Except: |
+| **"Built in the night" judged by the page** | silence | A morning edition landing more than an hour before 09:25 is the fallback firing early; the email says nothing about it (see open items) |
+
+Shapes were learned from real reads of Kabil's own brief emails, never
+guessed; no observed value is embedded in the page. Parsing and the chart were
+run in Node against those shapes at three widths. **Not verified: the live
+page itself** — it needs Kabil to open it and allow Gmail once.
 
 **§3.40 — The forward horizon was a source limit, not a window parameter.**
 Addendum 2's Addition D, Phase 1, built 2026-10-07.
@@ -1334,6 +1405,7 @@ built; they prove nothing about what works.
 | **D24** | **Stablecoins always print supply and dominance together, never dominance alone.** Dominance is a ratio: it rises when the denominator falls. Printing it alone hands Kabil a risk-off signal that is sometimes just a falling market wearing a costume |
 | **D25** | **The weekend PM edition runs crypto only, and "shut" is decided by the quotes' own timestamps.** Kabil's call 2026-09-19 over skipping weekends. When every cross-asset quote is timestamped and every one is stale, the section is dropped and funding + liquidations take the slot — both 24/7. **A dead feed is never read as a shut market**: `failed` and `unknown` are separate states, because collapsing them would hide an outage behind a plausible story (§3.16) |
 | **D26** | **A release date carries three states, never two: `scheduled`, `released`, `overdue`.** A date on a calendar is a plan — releases slip for shutdowns and for schedule revisions. A line printing only the scheduled date asserts something that may not have happened. **`released` means FRED carries data for it**, which is not the same claim as the agency having published; §12.10 is unreopened |
+| **D27** | **Delivery is judged from the inbox, not from the pipeline.** The Morning Brief page reads the emails at view time and stores nothing; it renders the email's own text so it cannot disagree with it. A scheduled job that copies the brief somewhere is a second pipeline that can stop in silence (§3.41, §3.42) |
 
 ### §4.5 D25 — a detector may only claim what it can tell apart
 
@@ -1480,9 +1552,31 @@ something visible.
   with the detector would mean shipping two untested things at once. A false
   alarm here would retire the detector within a week, so this is the first
   thing to watch.
-- ⏳ **2026-11-07 — the trigger token expires.** The brief silently stops
-  arriving on time when it does. Added to `data/watchlist.txt` so the brief
-  counts down to it; Apps Script also emails Kabil when a trigger throws.
+- 🔴 **THE SINGLE HIGHEST-VALUE OPEN ITEM — renew the trigger token. Kabil only.**
+  It expired on 2026-11-07, exactly as dated (was: ⏳ "the brief silently stops
+  arriving on time when it does"). It did. 30 morning briefs since, **0 on
+  time**, median 8h47m late, 1 December never sent (§3.41). Steps are in
+  `docs/trigger-setup.md`: new fine-grained token, paste into the Apps Script,
+  run `testNow()`, then put the new expiry date in `data/watchlist.txt`.
+  **Before that, open the Apps Script Executions page** — it shows whether the
+  triggers are running and failing with a 401, which confirms the diagnosis.
+- ⏳ **The subject line should carry the health warning.** It is designed to be
+  read without opening the email and it never says *late*. Recommended in
+  §3.41, not built.
+- ⏳ **`health.py` is silent on a morning brief built in the night.** On
+  2 December the fallback built it at 07:06, 2h19m before its slot, and the
+  only warning was the delivery-gap note for 1 December. The page marks it
+  from the arrival time (§3.42); the email does not.
+- ⏳ **An expired admin date vanishes from AHEAD the day after it passes** —
+  the day its failure begins. Past dates are dropped by design; an `admin`
+  entry should stay visible as overdue until it is confirmed done.
+- ⏳ **Why did no Apps Script failure email arrive?** The trigger throws on a
+  refused dispatch so that Google emails the owner. None is in this Gmail in
+  the last 40 days. Another account, spam, or triggers not running — unknown.
+- ✅ **CLOSED 2026-12-09: the month-start emphasis fired on its first real
+  morning** — the 1 November brief, sent 09:26:38Z, carries "November's US
+  data". It did not appear on 1 December because **no morning brief was sent
+  that day**.
 
 ### Mechanics
 - ⏳ FOMC dates in the watchlist (16 Sep, 28 Oct, 9 Dec) came from secondary
@@ -1785,6 +1879,7 @@ is the goal. **The section count is not the metric; the arrival time is.**
 | 6 | 2026-09-05 | Token scope measured (§2.2), D8 retracted. Apps Script trigger + walkthrough written and committed. **Not installed** |
 | 7 | 2026-09-05→06 | AHEAD section (probe rounds 4–6). Live run exposed three noise entries including `trade`⊂`Trademark`; two-tier filter shipped with regression tests. POLICY DESK for Warsh/Bessent/buybacks (rounds 7–9). This file created |
 | 8 | 2026-09-07 | `testNow()` added so the trigger install can be proved at a weekend. Walkthrough delivered. **Kabil reported no brief at 11:22 Lisbon; investigated and confirmed the scheduler had not fired 1h57m past target (§2.1a). Sent manually.** The failure this project has been describing for three weeks, observed live |
+| 31 | 2026-12-09 | **Two months away, and the dated risk came true.** Kabil asked for a page that updates after the morning brief is sent, and for the documents. Checking the chain first found that **the trigger token expired on 7 November as dated, and no morning brief has been on time since** — 30 sent, 1 missing, median 8h47m late (§3.41). Every detector fired; every morning brief since 6 November is unread, and the subject line never says late. Built the Morning Brief page to read the inbox directly (§3.42, D27): no routine, no stored data, the email's own text. Caught and fixed one flaw before handing it over — a brief built in the night by the fallback would have read as on time. Closed rev 32's open item: the month-start emphasis fired on 1 November |
 | 30 | 2026-10-07 | **Addendum 2's Addition D, Phase 1.** Kabil shared the addendum, asked to break it down before building, and chose **Phase 1 only** — the dates, not actual-against-forecast. **Its §4 Step 1 was already answered and the answer was no:** the wired ForexFactory calendar stops on Friday, so the forward horizon was a source limit rather than a window parameter, and the addition was never nearly free. Probe round 23 settled it — FRED's per-release dates reach 60d+ and, decisively, distinguish a **scheduled** date from a **released** one. All four releases now sit in AHEAD as a third leg of the same merged list, with three states (D26) and a derived reference period. `www.bls.gov` blocks the runner with a 403, which narrows §12.11's generalisation to the host rather than the agency. Also the three corrections Addendum 2 owed, including the Addendum 1 status line I missed on 09-20 |
 | 29 | 2026-09-20 | **A feature built and reverted the same day.** Kabil asked whether the brief watches four X accounts; it watches one, through its website. He asked for headlines in both editions, and probe rounds 21 and 22 chose sources on **cadence** — items per hour — because the PM window is short. Three runner checks printed baseball, Reuters ticker landing pages and Harry and Meghan, and he killed it: *"not what i asked for"*. **The mistake was the metric, not the noise** — every account he named is curated for relevance, and relevance was never a criterion (§3.39). Round 22 rated content-free pages the best feed of five and that was read as a scoping problem. Reverted byte-identical. Kept: the `FORCE_RUN` hatch on the PM guard (§3.37a). Handoff and synopsis rewritten for the incoming chat |
 | 28 | 2026-09-20 | **Commit 5 closes itself.** The morning brief dispatched from Google carrying `TRIGGER_VERSION: 8` and the PM edition fired at **12:00:09Z — 13:00 Lisbon to the second** — `sendPm` exists only in v8, so it is proof twice over of the thing rev 29 had to mark amber. Both sent; the PM wrote its marker and left the daily baseline alone. Saturday's PM had gone out 3h26m late via the **cron fallback**, which is the fallback doing its job and saying so. Then reading the delivered brief found two more defects the suite had never seen: `2th straight inflow`, and **bank reserves printed as three quadrillion dollars** because two layers each asserted a unit and neither checked it (§3.38). Probe round 20 asked FRED rather than guessing a second time |
@@ -1829,6 +1924,54 @@ later.
 **Why:**
 **Impact on prior conclusions:**
 ```
+
+## rev 33 · 2026-12-09 · The token expired as dated, and the page that would have shown it
+
+**Sections touched:** header, §2.1 (token row), §3.41 (new), §3.42 (new), D27
+(new), §5, §10
+**Type:** DATA + CORRECTION + STRUCTURE
+**Evidence:** Kabil, this session. Actions run list via `gh api` (last
+`workflow_dispatch` = run #398, `2026-11-07T13:00:10Z`; every run since
+`schedule`). State commits 2026-11-05 → 2026-12-08. Run logs for 1 and 2 Dec.
+Gmail: 32 morning-brief threads 6 Nov → 8 Dec, read as metadata and snippets.
+`tests/test_brief.py`: 682 checks, unchanged.
+
+| Field | Was | Now |
+|---|---|---|
+| Delivery | 🟢 "SOLVED, both editions" | 🔴 **0 of 30 morning briefs on time since 8 Nov** |
+| Trigger token | expires 2026-11-07 | **expired** — last on-time dispatch 7 Nov 13:00:10Z |
+| Cron fallback median delay | ~4.5h (Aug) | **~8h47m**, and twice a full day |
+| Days with no morning brief | 0 since September | **1** — Tue 1 Dec |
+| Month-start emphasis | tested, unseen live | ✅ **fired 1 Nov**; no 1 Dec brief to fire on |
+| A page for the brief | — | **live**, reads Gmail (§3.42) |
+| Code on the delivery path | — | **unchanged** |
+
+**Why:** the request was a page and the documents; checking the delivery chain
+before building on it found a month-old outage that every alarm had reported
+and nobody had read.
+
+**Impact on prior conclusions:**
+
+1. **"Delivery SOLVED" is retracted for the period from 8 November.** It was
+   true until 7 November and stays visible as was:. It becomes true again when
+   the token is renewed, not before.
+2. **§3.26's detector is vindicated, and its premise is incomplete.** It
+   assumed that a warning *in the brief* reaches the reader. Thirty-two unread
+   emails say it does not, unless the warning is somewhere the reader looks
+   without opening — the subject line.
+3. **"The fallback picks it up hours later"** (handoff, synopsis) understated
+   it. It is now most of a working day, and it can lose a day entirely.
+
+**Not changed, deliberately:**
+
+- **No change to the delivery path.** The subject-line warning, a `health.py`
+  note for night-built briefs, and keeping an expired admin date visible are
+  all recorded as open items, not built. Each touches what ships every morning,
+  none was asked for, and this file's rule is that such changes get their own
+  attention.
+- **The token** — it is Kabil's GitHub account and Kabil's Google account.
+
+---
 
 ## rev 32 · 2026-10-07 · Addition D Phase 1, and a horizon that was never a window parameter
 
