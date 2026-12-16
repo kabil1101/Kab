@@ -1,8 +1,8 @@
 # THE DAILY MARKET BRIEF — SYNOPSIS
 
 *A narrative account of how this was built, what it does, what it refuses to
-do, and everything that went wrong on the way. Covers 21 August – 9 December
-2026, thirty-one working sessions.*
+do, and everything that went wrong on the way. Covers 21 August – 16 December
+2026, thirty-two working sessions.*
 
 *For the operating document — decisions, open questions, the source register —
 see [`PROJECT_STATE.md`](../PROJECT_STATE.md). This is the story; that is the
@@ -518,17 +518,17 @@ were reasoned the same way as the two retracted verdicts, and are now marked
 
 | | |
 |---|---|
-| Delivery | 🔴 **Not on time since 8 November.** The trigger token expired on 7 November as dated; 0 of 30 morning briefs on time since, median 8h47m late, one day missed. Solved again the day the token is renewed (was: ✅ SOLVED, both editions, to 7 November) |
-| Fallback | 🟡 **A backstop, not a substitute.** It caught 30 of 31 mornings — but most of a working day late, and on 1 December not at all |
+| Delivery | 🔴 **Not on time since 8 November — 39 days at 16 December.** The trigger token expired on 7 November as dated and has not been renewed. 0 of 37 morning briefs on time; two mornings never sent, one of them FOMC day; since 11 December built in the night with **no warning in the email**. Solved again the day the token is renewed (was: 0 of 30, at 9 December; ✅ SOLVED, both editions, to 7 November) |
+| Fallback | 🔴 **A backstop, not a substitute.** It caught 37 of 39 mornings — in November most of a working day late, since 10 December after midnight with the night's prices; on 1 and 9 December not at all (was: 🟡, 30 of 31) |
 | Schedule | Seven days a week, two editions |
 | Cost | Zero |
 | Sources | 22, fetched **lazily** — the PM edition takes about nine and never touches FRED |
 | Code | ~5,650 lines across fetchers, renderer, orchestration, state, cycles, self-checks |
 | Tests | 2,765 lines, **682 checks**, offline, 0.2s, gating every send |
-| Commits | 290, most of them the brief committing its own state |
+| Commits | 305, most of them the brief committing its own state |
 | Page | **Morning Brief** — `claude.ai/artifact/9YeontZPxiKkTAHn8Wq4Aj`, reads the inbox |
 
-**One thing needs Kabil, and it has for a month: the trigger token.**
+**One thing needs Kabil, and it has for six weeks: the trigger token.**
 
 ---
 
@@ -607,13 +607,40 @@ The page exists partly because of this: it puts the arrival time where it is
 seen without opening anything. **The fix itself is five minutes and only Kabil
 can do it** — a new token, pasted into the Apps Script.
 
+### December: the alarm went quiet
+
+By 9 December the fallback had drifted so far that each day's slots landed
+after midnight and became the next day's brief. Two things followed.
+
+**9 December — FOMC day — had no morning brief.** The next one said so.
+
+**From 11 December the late banner stopped.** The briefs were built between
+one and seven in the morning, which is *before* 09:25, and the health check
+only watches for *late*. So the email now reads as healthy. At 09:25 its prices
+are hours old, London and New York show as shut, and the afternoon edition
+still says *"since 09:20"* about a morning brief built at 04:27. The only clue
+left is the italic line under the title — *"built 01:12 LIS"*.
+
+On 9 December this was written down as a corner case, from one example. A week
+later it is every morning. **The page is now the only place the failure
+shows**: its night-built rule, added for that one example, marks all of them.
+
+> Silence from a detector is not health. It may only mean the failure moved to
+> the side the detector does not watch.
+
+The two briefs of 10 December were opened. The twelve since are unread.
+
 ### Open
 
 1. **Renew the trigger token** (`docs/trigger-setup.md`), then put its new
    expiry in `data/watchlist.txt`. Everything else on this list is optional;
    this is not.
-2. **Put the health warning in the subject line**, so the part that is read
-   says the brief is late. Recommended, not built.
+2. **Make the health check see a brief built in the night**, then put its
+   warning in the subject line, so the part that is read says something is
+   wrong. Today there is nothing for the subject line to carry. Recommended,
+   not built.
+2b. **Take the PM edition's "since" time from the morning brief**, not a fixed
+   09:20. False every day until the token is renewed.
 3. **What he checks every morning that the brief still does not carry.** Asked
    in the planning chat, still unanswered. **This is where the remaining value
    is** — the easy additions are exhausted, and the news attempt is what
